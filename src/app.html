@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<!-- Naver Search Advisor -->
+		<meta name="naver-site-verification" content="fe1512b187a564e7010299decd088ecd12d4a111" />
+		<script>
+			// Restore saved preferences before the first paint. See preferences.svelte.ts.
+			const readCookie = (name) => document.cookie.match(new RegExp(`(?:^|; )${name}=(\\w+)`))?.[1];
+			for (const name of ['theme', 'width']) {
+				const saved = readCookie(name);
+				if (saved) document.documentElement.dataset[name] = saved;
+			}
+
+			// The prerendered page shows the default options. Replace them with the saved ones as soon as
+			// they are parsed. An observer runs before the next paint, a script further down may not.
+			const cookies = { 'Key order': 'json-order', Ignore: 'text-ignore', DB: 'sql-db' };
+			const savedOptions = Object.entries(cookies)
+				.map(([label, cookie]) => [label, readCookie(cookie)])
+				.filter(([, value]) => value);
+			if (savedOptions.length) {
+				const observer = new MutationObserver(() => {
+					for (const [label, value] of savedOptions) {
+						const option = document.querySelector(
+							`[aria-label="${label}"] [data-value="${value}"]`
+						);
+						const shown = option?.parentElement.querySelector('.current');
+						if (shown && shown.textContent !== option.textContent) {
+							shown.textContent = option.textContent;
+						}
+					}
+				});
+				observer.observe(document, { childList: true, characterData: true, subtree: true });
+				addEventListener('DOMContentLoaded', () => observer.disconnect());
+			}
+		</script>
+		<!-- Ad blocking recovery message, set up in AdSense under Privacy & messaging -->
+		<script
+			async
+			src="https://fundingchoicesmessages.google.com/i/pub-7819549426971576?ers=1"
+		></script>
+		<script>
+			(function () {
+				function signalGooglefcPresent() {
+					if (!window.frames['googlefcPresent']) {
+						if (document.body) {
+							const iframe = document.createElement('iframe');
+							iframe.style =
+								'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;';
+							iframe.style.display = 'none';
+							iframe.name = 'googlefcPresent';
+							document.body.appendChild(iframe);
+						} else {
+							setTimeout(signalGooglefcPresent, 0);
+						}
+					}
+				}
+				signalGooglefcPresent();
+			})();
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

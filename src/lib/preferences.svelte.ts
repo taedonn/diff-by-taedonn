@@ -1,0 +1,69 @@
+import { browser } from '$app/env';
+
+const oneYear = 60 * 60 * 24 * 365;
+
+/** Saves a cookie, or deletes it when there is no value, which brings back the default. */
+function saveCookie(name: string, value: string | undefined) {
+	document.cookie = `${name}=${value ?? ''}; path=/; max-age=${value ? oneYear : 0}; samesite=lax`;
+}
+
+function readCookie(name: string): string | undefined {
+	return browser ? new RegExp(`(?:^|; )${name}=(\\w+)`).exec(document.cookie)?.[1] : undefined;
+}
+
+/**
+ * A setting with a fixed list of values, kept in a cookie. Unknown saved values are ignored.
+ * Prefix the name with the tool, such as `sql-db`, so that each tool keeps its own options.
+ */
+export function choice<T extends string>(name: string, values: readonly T[], fallback: T) {
+	const saved = readCookie(name);
+	let current = $state<T>(values.find((value) => value === saved) ?? fallback);
+
+	return {
+		get value() {
+			return current;
+		},
+		set value(next: T) {
+			current = next;
+			saveCookie(name, next === fallback ? undefined : next);
+		}
+	};
+}
+
+/**
+ * An on/off setting kept as a data attribute on <html>, for CSS, and in a cookie. The inline script
+ * in app.html restores the attribute from the cookie before the first paint.
+ */
+function preference(name: 'theme' | 'width', value: string) {
+	let on = $state(browser && document.documentElement.dataset[name] === value);
+
+	return {
+		get on() {
+			return on;
+		},
+		toggle() {
+			on = !on;
+			if (on) document.documentElement.dataset[name] = value;
+			else delete document.documentElement.dataset[name];
+			saveCookie(name, on ? value : undefined);
+		}
+	};
+}
+
+export const darkMode = preference('theme', 'dark');
+export const fullWidth = preference('width', 'full');
+
+let height = $state<number>();
+
+/**
+ * Editor height in pixels, or undefined to be as tall as the text. Shared by the tools but not
+ * saved, so reloading the page brings back the default.
+ */
+export const editorHeight = {
+	get value() {
+		return height;
+	},
+	set value(next: number | undefined) {
+		height = next;
+	}
+};
