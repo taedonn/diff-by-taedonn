@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { dev } from '$app/env';
 	import { adClient } from '#lib/site.js';
@@ -37,8 +38,9 @@
 		element.addEventListener('load', onload, true); // Load events of iframes do not bubble.
 
 		// +layout.svelte loads the AdSense script. Until it is ready, requests wait in this array.
+		// Untracked, because an ad that loads right away would make this attachment run again.
 		try {
-			(window.adsbygoogle ??= []).push({});
+			untrack(() => (window.adsbygoogle ??= []).push({}));
 		} catch (error) {
 			// A failed ad must not break the page.
 			console.warn(error);
