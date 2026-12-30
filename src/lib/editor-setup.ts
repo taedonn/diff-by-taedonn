@@ -30,6 +30,7 @@ import {
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { bracketPairColors, indentGuides } from './editor-decorations';
+import { editorSearch } from './editor-search';
 
 // Colors follow VS Code's Light Modern and Dark Modern themes. light-dark() picks the right one
 // from the page's color-scheme.
@@ -66,7 +67,11 @@ const vscodeTheme = EditorView.theme({
 		lineHeight: '19px',
 		letterSpacing: 'normal'
 	},
-	'.cm-content': { caretColor: 'light-dark(#000000, #aeafad)' },
+	'.cm-content': {
+		caretColor: 'light-dark(#000000, #aeafad)',
+		// Room above the first line for the search panel. Set in DiffEditor.svelte.
+		paddingTop: 'calc(4px + var(--search-space, 0px))'
+	},
 	'.cm-line': { paddingRight: '8px' },
 	'.cm-cursor, .cm-dropCursor': {
 		borderLeft: '2px solid light-dark(#000000, #aeafad)'
@@ -89,6 +94,24 @@ const vscodeTheme = EditorView.theme({
 	'&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground':
 		{ backgroundColor: 'light-dark(#add6ff, #264f78)' },
 	'.cm-selectionMatch': { backgroundColor: 'light-dark(#add6ff80, #add6ff26)' },
+	'.cm-searchMatch': { backgroundColor: '#ea5c0055' },
+	'.cm-searchMatch-selected': { backgroundColor: 'light-dark(#a8ac94, #9e6a03)' },
+	// The search panel belongs to the page, so it uses the colors from app.css.
+	'.cm-panels': { backgroundColor: 'var(--bg)', color: 'var(--text)' },
+	// Floats over the code in the top right corner, and stays below the titles in DiffTool.svelte
+	// while the text scrolls. The negative margin keeps it from moving the code.
+	'.cm-panels-top': {
+		top: 'calc(var(--toolbar-height) + var(--titles-height) + 0.5rem)',
+		left: 'auto',
+		right: 'auto',
+		alignSelf: 'flex-end',
+		flex: 'none',
+		width: 'min(32rem, 100% - 1rem)',
+		margin: '0.5rem clamp(0.5rem, 100% - 33rem, 1.25rem) calc(-1 * var(--panel-space, 0px)) 0',
+		border: '1px solid var(--border)',
+		borderRadius: '8px',
+		boxShadow: '0 8px 24px light-dark(#1f232826, #00000080)'
+	},
 	'&.cm-focused .cm-matchingBracket': {
 		backgroundColor: '#0064001a',
 		outline: '1px solid light-dark(#b9b9b9, #888888)'
@@ -105,21 +128,19 @@ const vscodeTheme = EditorView.theme({
 	},
 	// Differences. The colors change with the side: red on the left, green on the right.
 	'&.cm-side-a': {
-		'--line': 'light-dark(#ff00001a, #ff000026)',
-		'--text': 'light-dark(#ff00003d, #ff000052)'
+		'--different-line': 'light-dark(#ff00001a, #ff000026)',
+		'--different-text': 'light-dark(#ff00003d, #ff000052)'
 	},
 	'&.cm-side-b': {
-		'--line': 'light-dark(#1ea97c1f, #2ebd8b26)',
-		'--text': 'light-dark(#1ea97c52, #2ebd8b59)'
+		'--different-line': 'light-dark(#1ea97c1f, #2ebd8b26)',
+		'--different-text': 'light-dark(#1ea97c52, #2ebd8b59)'
 	},
-	'.cm-differentLine, .cm-differentGutter': { backgroundColor: 'var(--line)' },
-	'.cm-differentText': { borderRadius: '2px', backgroundColor: 'var(--text)' },
+	'.cm-differentLine, .cm-differentGutter': { backgroundColor: 'var(--different-line)' },
+	'.cm-differentText': { borderRadius: '2px', backgroundColor: 'var(--different-text)' },
 	'.cm-spacer': {
 		backgroundImage:
 			'repeating-linear-gradient(-45deg, light-dark(#22222214, #cccccc17) 0 1px, transparent 1px 7px)'
 	},
-	// Search stays on screen, above the status in DiffTool.svelte.
-	'.cm-panels.cm-panels-bottom': { bottom: 'var(--status-height) !important' },
 	'.cm-foldGutter .cm-gutterElement': { padding: '0 4px 0 0' },
 	'.cm-foldMarker': {
 		display: 'grid',
@@ -167,6 +188,7 @@ export const editorSetup: Extension = [
 	crosshairCursor(),
 	highlightActiveLine(),
 	highlightSelectionMatches(),
+	editorSearch,
 	keymap.of([
 		...closeBracketsKeymap,
 		...defaultKeymap,

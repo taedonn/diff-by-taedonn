@@ -329,7 +329,7 @@
 					disabled={outdated}
 					onclick={() => step(-1)}
 				>
-					<Icon path={icons.previous} size={15} />
+					<Icon path={icons.up} size={15} />
 					<Tooltip text="Previous difference" />
 				</button>
 				<button
@@ -338,7 +338,7 @@
 					disabled={outdated}
 					onclick={() => step(1)}
 				>
-					<Icon path={icons.next} size={15} />
+					<Icon path={icons.down} size={15} />
 					<Tooltip text="Next difference" />
 				</button>
 			{/if}
@@ -361,7 +361,7 @@
 	class={['editor-area', editorHeight.value && 'resized']}
 	style:height={editorHeight.value && `${editorHeight.value}px`}
 	style:--toolbar-height="{toolbarHeight}px"
-	style:--status-height="{editorHeight.value ? 0 : statusHeight}px"
+	style:--titles-height="{titlesHeight}px"
 	bind:this={editorArea}
 >
 	<div class="editors">
@@ -637,7 +637,7 @@
 		overflow: clip;
 	}
 
-	.editor-area:has(:global(.cm-focused)) {
+	.editor-area:has(:global(.cm-editor:focus-within)) {
 		border-color: var(--accent);
 		box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
 	}
@@ -657,12 +657,9 @@
 	}
 
 	.resized .editors {
+		--toolbar-height: 0px;
 		height: max-content;
 		min-height: 100%;
-	}
-
-	.resized .titles {
-		--toolbar-height: 0px;
 	}
 
 	.titles {
@@ -685,7 +682,7 @@
 			overflow: auto;
 		}
 
-		.titles {
+		.editors {
 			--toolbar-height: 0px;
 		}
 	}
