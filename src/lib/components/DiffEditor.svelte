@@ -103,6 +103,24 @@
 		min-width: 0;
 	}
 
+	/* Space taken by a floating search panel, which has one row, or two with replace. */
+	.side:has(:global(.search-panel)) {
+		--panel-space: calc(3.125rem + 2px);
+	}
+
+	.side:has(:global(.search-panel.replacing)) {
+		--panel-space: calc(5.375rem + 2px);
+	}
+
+	/* Both editors make room for the taller panel, so that equal lines stay next to each other. */
+	.editors:has(:global(.search-panel)) {
+		--search-space: calc(3.125rem + 2px);
+	}
+
+	.editors:has(:global(.search-panel.replacing)) {
+		--search-space: calc(5.375rem + 2px);
+	}
+
 	.side + .side {
 		border-left: 1px solid var(--border);
 	}
